@@ -1,0 +1,6 @@
+#!/bin/sh
+# Debian live-config 0085-sddm selects plasma.desktop (Wayland).
+# Choose the installed X11 session for graphics without accelerated 3D.
+if [ -f /etc/sddm.conf ] && [ -f /usr/share/xsessions/plasmax11.desktop ]; then
+    sed -i '/^\[Autologin\]/,/^\[/s/^Session=plasma\.desktop$/Session=plasmax11.desktop/' /etc/sddm.conf
+fi

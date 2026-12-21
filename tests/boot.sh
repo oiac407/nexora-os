@@ -12,7 +12,7 @@ fi
 echo "QEMU $accel"
 dir=$(mktemp -d)
 : > serial.log
-qemu-system-x86_64 -accel "$accel" -m 3072 -smp 2 -nic none -boot d -vga std \
+qemu-system-x86_64 -accel "$accel" -m 3072 -smp 2 -nic none -boot d -vga virtio \
  -cdrom NEXORA-OS-0.1-alpha-amd64.iso -display none -no-reboot \
  -smbios type=1,product=NexoraTest -serial file:serial.log \
  -monitor unix:"$dir/monitor",server,nowait &
@@ -29,6 +29,9 @@ grep -q NEXORA_KERNEL_ serial.log
 grep -q NEXORA_PLASMA_WINDOW serial.log
 if grep -Eq 'Kernel panic|BUG: unable to handle' serial.log; then exit 1; fi
 echo "PASS $accel BIOS, Kernel, Plasma, Qt-Fenster, Branding, Programme vorhanden, Netzwerkdienst, keine fehlgeschlagenen Units. Manuell: UEFI, Layouts, Bedienung, Hardware." > test-report.txt
+if ! grep -q NEXORA_CONFIG_RETURNED serial.log; then
+    echo "WARN: Desktop-Ersteinrichtung nicht bestätigt" >> test-report.txt
+fi
 python3 - "$dir/monitor" <<'PY' || echo 'Screenshot fehlt' >> test-report.txt
 import socket, sys, pathlib
 with socket.socket(socket.AF_UNIX) as s:

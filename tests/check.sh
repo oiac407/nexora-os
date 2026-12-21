@@ -1,7 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
-for file in build/*.sh build/*.hook.* scripts/*.sh tests/*.sh; do bash -n "$file"; done
+for file in build/0086-nexora-session build/*.sh build/*.hook.* scripts/*.sh tests/*.sh; do bash -n "$file"; done
 python3 - <<'PY'
 from pathlib import Path
 import xml.etree.ElementTree as ET

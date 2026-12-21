@@ -10,15 +10,30 @@
 - Qt-Offscreen-Test für Logo, Fenster, RAM-Text und acht Schaltflächen.
 - Node-Test aller Layouts mit simulierten Panels inklusive Widget-Fehler.
 
-**Fehlgeschlagene Voraussetzung** Der tmpfs-Mount im rootless Container
-wurde abgewiesen. Die Shell hat keine Linux-Capabilities. Kein Ausweichen
-auf privilegierte Container. Kein KVM-Gerät.
+## Erster GitHub-Build
 
-**Nicht ausgeführt** Vollbuild, ISO-Strukturprüfung, ISO-Prüfsumme, QEMU,
-Desktop-Screenshot und GitHub Actions. Kein verifiziertes kostenloses
-Speicherkontingent für ein großes ISO-Artefakt. Kein Bootnachweis.
+[Actions-Lauf 50852498348](https://github.com/oiac407/nexora-os/actions/runs/50852498348)
+mit Commit f2f4b4e. Gesamtstatus fehlgeschlagen.
 
-**Manuell offen** BIOS und UEFI, Bootmenü, Anmeldung, Panelwechsel und
-Wiederherstellung, Akzentfarben, Start der Anwendungen, Ton, Netzwerk,
-APT-Sicherheitsquellen und Hardware. Der QEMU-Test prüft die Präsenz der
-Programme, keine interaktive Bedienung.
+- Erfolgreich gebaut auf dem öffentlichen Standardrunner ubuntu-24.04.
+  Das ISO enthielt 591592 Sektoren. xorriso fand BIOS und UEFI,
+  Kernel, initrd, SquashFS und Paketmanifest. SHA-256 zweimal bestätigt.
+- QEMU (TCG, BIOS) startete den Kernel 6.12.122+deb13-amd64 und erreichte
+  die serielle Anmeldung von Debian 13 auf nexora. Der Gastprüfdienst startete.
+- Timeout nach 20 Minuten ohne kombiniertes Plasma-/Fenstersignal.
+  Die Ursache ist offen. Der alte Test wartete zugleich auf die Ersteinrichtung.
+  SDDM, Plasma, Welcome, Branding, Netzwerk und Programmverfügbarkeit im Gast
+  sind unbestätigt. Kein Screenshot. Kein UEFI-Starttest.
+- Upload deaktiviert, keine Artefakte. Die ISO existierte nur auf dem Runner.
+  SHA-256 nur für dieses verworfene Image, nicht für spätere Builds
+
+      730fc7dbf80c5c76fb35acf9dc4f7b4ffe6e573b64aebedc6ccc38e6b32ff58c  NEXORA-OS-0.1-alpha-amd64.iso
+
+## Änderungen nach dem ersten Lauf
+
+Plasma X11 für die Live-Anmeldung, virtio-Grafik in QEMU, zusätzliche serielle
+Diagnosen sowie getrennte Meldungen für Fenster und Ersteinrichtung.
+Umstellung der SDDM-Konfiguration an einem Testbeispiel, erneutes lb config
+und Qt-Offscreen-Start ohne Plasma erfolgreich geprüft. Kein zweiter ISO-Build.
+Die Meldung NEXORA_CONFIG_RETURNED bestätigt nur die Rückkehr der Befehle.
+Layout, Apps, Farben, Ton, Netzwerk und Hardware manuell kontrollieren.

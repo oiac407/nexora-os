@@ -34,3 +34,4 @@ TTYPath=/dev/ttyS0
 UNIT
 ln -sf ../nexora-check.service "$root/etc/systemd/system/multi-user.target.wants/"
 install -m755 "$src"/build/*.hook.* config/hooks/live/
+install -Dm755 "$src/build/0086-nexora-session" "$root/usr/lib/live/config/0086-nexora-session"

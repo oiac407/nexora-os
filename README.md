@@ -11,7 +11,7 @@ Empfohlen wird eine frische Debian-13-VM mit root, 4 CPU-Kernen, 8 GiB RAM,
 Nur auf eigener vorhandener Hardware ohne Zusatzkosten ausführen. Die folgenden
 Befehle installieren Pakete in der Build-VM. Skripte und Hooks vorher prüfen.
 
-Nach Veröffentlichung des Quellcodes mit Git klonen oder jetzt das Quell-ZIP
+Mit Git klonen oder jetzt das Quell-ZIP
 entpacken und im Projektverzeichnis beginnen.
 
     git clone https://github.com/oiac407/nexora-os.git

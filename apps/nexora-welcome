@@ -67,13 +67,21 @@ def startup():
         layout("Experience")
         theme(True)
         first.touch()
-    window.show()
-    QTimer.singleShot(2500, ready)
+    timer.stop()
+    (Path(os.environ["XDG_RUNTIME_DIR"]) / "nexora-configured").touch()
 
 
 def ready():
     if window.isVisible() and window.windowHandle().isExposed():
         (Path(os.environ["XDG_RUNTIME_DIR"]) / "nexora-ready").touch()
+    else:
+        QTimer.singleShot(1500, ready)
+
+
+def show_welcome():
+    window.show()
+    QTimer.singleShot(1500, ready)
+    guarded(startup)
 
 
 if __name__ == "__main__":
@@ -113,9 +121,9 @@ if __name__ == "__main__":
         QTimer.singleShot(1800, splash.hide)
         timer = QTimer()
         timer.setSingleShot(True)
-        timer.timeout.connect(window.show)
+        timer.timeout.connect(lambda: status.setText("Plasma-Einrichtung unvollständig. Layout und Farben bitte manuell wählen."))
         timer.start(60000)
-        QTimer.singleShot(2000, lambda: guarded(startup))
+        QTimer.singleShot(2000, show_welcome)
     else:
         window.show()
     sys.exit(app.exec())
