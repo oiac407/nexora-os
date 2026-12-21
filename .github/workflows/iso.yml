@@ -2,13 +2,17 @@ name: Foundation ISO
 on:
   workflow_dispatch:
     inputs:
+      draft:
+        description: "ISO und Prüfberichte als unveröffentlichten Release-Entwurf sichern"
+        type: boolean
+        default: false
       upload:
         description: "Upload nur bei bestätigtem Gratis-Speicher und gesperrten Zusatzkosten"
         type: boolean
         default: false
         required: true
 permissions:
-  contents: read
+  contents: write
 concurrency:
   group: foundation-amd64
   cancel-in-progress: false
@@ -21,7 +25,8 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - run: |
+      - id: build
+        run: |
           tests/check.sh
           df -h .
           free -h
@@ -30,7 +35,29 @@ jobs:
           sudo apt-get install -y --no-install-recommends qemu-system-x86
           sudo unshare --mount --propagation private scripts/ci.sh
           sudo chown -R "$(id -u):$(id -g)" out
-      - run: tests/boot.sh
+      - name: ISO im Entwurf sichern
+        id: save
+        if: inputs.draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="test-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          gh release create "$tag" --draft --target "$GITHUB_SHA" \
+            --title "NEXORA OS 0.1 Alpha · Test $GITHUB_RUN_NUMBER" \
+            --notes "Experimentelles Live-System. Nur für VM-Tests. Vor Nutzung test-report.txt prüfen. Keine öffentliche Freigabe." \
+            out/*.iso out/SHA256SUMS out/build-report.txt out/boot.txt out/packages.txt
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+      - name: QEMU
+        if: "!cancelled() && steps.build.outcome == 'success'"
+        run: tests/boot.sh
+      - name: Diagnose zum Entwurf hinzufügen
+        if: "!cancelled() && steps.save.outputs.tag != ''"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.save.outputs.tag }}
+        run: |
+          shopt -s nullglob
+          gh release upload "$TAG" out/test-report.txt out/*.log out/*.png
       - name: Prüfbericht
         if: always()
         run: |
@@ -46,7 +73,7 @@ jobs:
           path: |
             out/*.txt
             out/*.log
-            out/*.ppm
+            out/*.png
             out/SHA256SUMS
       - uses: actions/upload-artifact@v4
         if: success() && inputs.upload

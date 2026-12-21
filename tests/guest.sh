@@ -7,9 +7,11 @@ diagnose() {
     systemctl --failed --no-legend || true
     grep '^Session=' /etc/sddm.conf || true
     ps -eo comm | grep -E 'sddm|plasma|kwin|Xorg|nexora' || true
+    journalctl -b --no-pager -p err -n 10 || true
+    journalctl -b --no-pager -u live-config -n 5 || true
     journalctl -b --no-pager -u sddm -n 8 || true
 }
-trap diagnose ERR
+trap 'diagnose; echo NEXORA_FAILED' ERR
 for i in {1..90}; do id nexora >/dev/null 2>&1 && break; sleep 2; done
 uid=$(id -u nexora)
 for i in {1..210}; do
