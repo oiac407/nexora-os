@@ -29,7 +29,7 @@ Erwartete Ausgabe unter **out/**
 
 * NEXORA-OS-0.1-alpha-amd64.iso und SHA256SUMS
 * build.log, build-report.txt mit Version, packages.txt, boot.txt, live.txt
-* test-report.txt, serial.log und nach Möglichkeit desktop.ppm
+* test-report.txt, serial.log und nach Möglichkeit desktop.png
 
 Build läuft in work/. Bei einem Fehler build.log prüfen. Bei Mount-Fehlern eine
 vollwertige Debian-VM verwenden. Sicherheitsfunktionen aktiv lassen. Bei
@@ -39,12 +39,25 @@ Debian-Updates. Der Codename ist fest, die ISO ist nicht bitidentisch reproduzie
 
 ## GitHub Actions und Kosten
 
-Der Workflow benötigt main und ein bereits öffentliches Repository. Er läuft
-ausschließlich manuell. Keine Sichtbarkeitsänderung, kein Release, kein Cache.
-Standardmäßig bleiben Upload und Cache aus. Der Lauf erzeugt und prüft
-die ISO auf dem kurzlebigen Runner. Berichte stehen im Laufprotokoll.
-Ohne Upload wird die ISO beim Ende des Jobs verworfen. Für eine dauerhaft
-verfügbare ISO ohne Speicherkosten lokal bauen.
+Der Workflow läuft nur manuell auf main in einem öffentlichen Repository.
+Unter Actions → Foundation ISO → Run workflow auf main einmal starten.
+Die beiden optionalen Speicherwege sind standardmäßig deaktiviert.
+
+* **Release-Entwurf** speichert ISO und Prüfsumme vor dem Boot-Test.
+  Der Testbericht und, falls möglich, ein Bildschirmfoto folgen danach.
+  Mit Schreibzugriff unter [Releases](https://github.com/oiac407/nexora-os/releases)
+  den passenden Entwurf öffnen. Die ISO und SHA256SUMS herunterladen.
+  Der Entwurf bleibt unveröffentlicht. Für den Download ist keine Veröffentlichung nötig.
+  Ein Entwurf kann auch bei fehlgeschlagenem Boot-Test vorliegen.
+  Die [Größengrenze pro Datei](https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases)
+  liegt bei unter 2 GiB. Für diesen Weg benötigt der Workflow contents: write.
+* **Actions-Artefakte** nur nach bestätigter Kostenfreiheit und mit gesperrter
+  bezahlter Nutzung aktivieren. Dann innerhalb eines Tages unter Artifacts
+  die Berichte und nach erfolgreichem Test das ISO-Paket herunterladen.
+
+Ohne Speicheroption wird die ISO beim Ende des Jobs verworfen. Der Test läuft
+ohne Netzwerk im Gast mit KVM oder TCG. Keine automatische Veröffentlichung,
+kein Cache. Vor jedem Test Prüfsumme und Prüfbericht kontrollieren.
 
 Laut [GitHub-Abrechnung](https://docs.github.com/en/billing/concepts/product-billing/github-actions)
 sind Standardrunner in öffentlichen Repositories kostenlos. Die
@@ -54,12 +67,6 @@ Lauf im Konto die gültigen Freigrenzen, vorhandene Belegung und die effektive
 Kostensperre. Ein Tag Aufbewahrung garantiert keine Kostenfreiheit. Auch der
 freie Platz auf dem Standardrunner kann unter 12 GiB liegen. Dann bricht der Build ab.
 
-Unter Actions → Foundation ISO → Run workflow auf main einmal
-starten. Upload nur nach bestätigter Kostenfreiheit und mit gesperrter
-bezahlter Nutzung aktivieren. Nur dann nach grünem Lauf unter Artifacts
-ISO-Paket und Foundation-reports innerhalb eines Tages laden, entpacken und
-SHA256SUMS prüfen. Der Test läuft ohne Netzwerk in QEMU mit KVM oder TCG.
-Nur bei Erfolg wird das ISO-Paket hochgeladen. Keine automatische Veröffentlichung.
 Für spätere Releases bei Bedarf lokal in Teile unter 2 GiB zerlegen.
 
     cd out

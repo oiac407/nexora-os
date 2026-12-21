@@ -7,6 +7,7 @@ import sys
 import tempfile
 from pathlib import Path
 from PyQt6.QtCore import QTimer
+from PyQt6.QtDBus import QDBus, QDBusConnection, QDBusMessage
 from PyQt6.QtGui import QIcon, QPixmap
 from PyQt6.QtWidgets import (QApplication, QWidget, QLabel, QPushButton,
                              QVBoxLayout, QHBoxLayout, QMessageBox, QSplashScreen)
@@ -17,7 +18,7 @@ bus = "/usr/lib/qt6/bin/qdbus"
 
 
 def run(*args):
-    return sp.run(args, check=True, text=True, capture_output=True, timeout=20).stdout
+    return sp.run(args, check=True, text=True, capture_output=True, timeout=60).stdout
 
 
 def layout(mode):
@@ -27,8 +28,18 @@ def layout(mode):
         path = Path.home() / ".config" / name
         if path.is_file():
             shutil.copy2(path, backup)
-    run(bus, "org.kde.plasmashell", "/PlasmaShell",
-        "org.kde.PlasmaShell.evaluateScript", source)
+    request = QDBusMessage.createMethodCall(
+        "org.kde.plasmashell", "/PlasmaShell", "org.kde.PlasmaShell", "evaluateScript")
+    request.setArguments([source])
+    status.setText("Plasma richtet die Panels ein …")
+    window.setEnabled(False)
+    try:
+        reply = QDBusConnection.sessionBus().call(request, QDBus.CallMode.BlockWithGui, 240000)
+    finally:
+        window.setEnabled(True)
+    if reply.type() == QDBusMessage.MessageType.ErrorMessage:
+        status.setText("Panelwechsel nicht bestätigt. Bitte zuerst die Panels prüfen.")
+        raise OSError(reply.errorMessage()[:250])
     status.setText(f"{mode} · Sicherung in {backup}")
 
 
@@ -62,12 +73,12 @@ def startup():
         if timer.remainingTime() > 0:
             QTimer.singleShot(1500, lambda: guarded(startup))
         return
+    timer.stop()
     first = state / "initialized"
     if not first.exists():
         layout("Experience")
         theme(True)
         first.touch()
-    timer.stop()
     (Path(os.environ["XDG_RUNTIME_DIR"]) / "nexora-configured").touch()
 
 

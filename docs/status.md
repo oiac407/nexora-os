@@ -37,3 +37,31 @@ Umstellung der SDDM-Konfiguration an einem Testbeispiel, erneutes lb config
 und Qt-Offscreen-Start ohne Plasma erfolgreich geprüft. Kein zweiter ISO-Build.
 Die Meldung NEXORA_CONFIG_RETURNED bestätigt nur die Rückkehr der Befehle.
 Layout, Apps, Farben, Ton, Netzwerk und Hardware manuell kontrollieren.
+
+## Zweiter vollständiger Build
+
+    NEXORA OS 0.1 Alpha · Test 4 · 0ec2b18
+    SHA-256 bc9c6cb3116bf6fcfa0dda36f3cb6e9a5398ef15a6c6d231c3872e07839f6eb8
+
+    GitHub Actions 50861558862: Build und ISO-Strukturprüfung erfolgreich.
+    Boot-Test mit virtio und serieller Login-Konsole nach 20 Minuten abgebrochen.
+    desktop.png zeigt den inaktiven Ausgang des CI-Laufs.
+
+    Zusatzprüfung in isoliertem QEMU 10.0.13 mit TCG, 2 vCPUs, 4096 MiB,
+    Standard-VGA, ohne Netz und Festplatte. Kernel und initrd direkt aus der
+    ISO geladen, dieselbe ISO als Live-Medium. Kernelparameter wie im Bootmenü
+    plus systemd.getty_auto=no, um die serielle Anmeldung vom Test zu trennen.
+    Kein eigenständiger UEFI-Nachweis.
+
+    Ergebnis laut local-serial.log und Sichtprüfung: SDDM-Autologin, Plasma X11,
+    Welcome-Fenster, Dock, obere Leiste, Branding, Programmdateien und aktive
+    Dienste geprüft. NEXORA_READY erreicht. Warnungen zu fehlenden optionalen
+    Gruppen. Zeitüberschreitung beim automatischen Layoutwechsel, Panels erschienen
+    trotzdem. Dialog mit OK geschlossen und Dunkel im Welcome Center ausgewählt.
+    NEXORA-Desktop.png zeigt das Ergebnis. Keine vollständigen Anwendungstests.
+
+Lokale Diagnose und Screenshot wurden im Chat bereitgestellt.
+Nach diesem Build wurden die serielle Diagnose auf ttyS1 verlegt, Standard-VGA
+für QEMU gewählt und der Zeitrahmen für den Plasma-D-Bus-Aufruf verlängert.
+Syntax und Qt-Offscreen-Fenster geprüft. Diese Änderungen sind noch nicht
+in der Test-ISO enthalten und wurden noch nicht im Live-System verifiziert.

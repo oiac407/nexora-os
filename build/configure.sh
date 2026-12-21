@@ -30,7 +30,7 @@ ExecCondition=/usr/bin/grep -qx NexoraTest /sys/class/dmi/id/product_name
 ExecStart=/usr/share/nexora/guest.sh
 TimeoutStartSec=1200
 StandardOutput=tty
-TTYPath=/dev/ttyS0
+TTYPath=/dev/ttyS1
 UNIT
 ln -sf ../nexora-check.service "$root/etc/systemd/system/multi-user.target.wants/"
 install -m755 "$src"/build/*.hook.* config/hooks/live/
