@@ -1,0 +1,5 @@
+#!/bin/bash
+set -eu
+sed -i 's/^timeout .*/timeout 60/' isolinux/isolinux.cfg
+sed -i 's/Live system/NEXORA OS 0.1 Alpha/g' isolinux/*.cfg boot/grub/grub.cfg
+echo 'set timeout=6' >> boot/grub/config.cfg

@@ -1,0 +1,11 @@
+{
+  "status": "planned",
+  "modules": {
+    "Gaming": ["Steam", "Proton", "Lutris"],
+    "Development": ["Entwicklungswerkzeuge"],
+    "Compatibility": ["Wine", "Bottles"],
+    "Intelligence": ["Lokale KI"],
+    "Security": ["Sicherheitswerkzeuge"],
+    "Creative": ["Kreativprogramme"]
+  }
+}

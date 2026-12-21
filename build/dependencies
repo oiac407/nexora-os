@@ -1,0 +1,4 @@
+live-build debootstrap debian-archive-keyring ca-certificates xorriso squashfs-tools
+isolinux syslinux-common syslinux-utils grub-pc-bin grub-efi-amd64-bin
+mtools dosfstools librsvg2-bin file rsync cpio
+procps util-linux mount

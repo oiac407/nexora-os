@@ -1,0 +1,11 @@
+#!/bin/bash
+set -eu
+cp -L /usr/lib/os-release /etc/nexora-release
+sed -i 's/^PRETTY_NAME=.*/PRETTY_NAME="NEXORA OS 0.1 Alpha (Foundation)"/;s/^NAME=.*/NAME="NEXORA OS"/' /etc/nexora-release
+ln -sf nexora-release /etc/os-release
+cat > /usr/share/sddm/themes/breeze/theme.conf.user <<'THEME'
+[General]
+background=/usr/share/nexora/dark.png
+showlogo=always
+logo=/usr/share/nexora/wordmark.svg
+THEME

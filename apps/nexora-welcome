@@ -1,0 +1,121 @@
+#!/usr/bin/python3
+import os
+import platform
+import shutil
+import subprocess as sp
+import sys
+import tempfile
+from pathlib import Path
+from PyQt6.QtCore import QTimer
+from PyQt6.QtGui import QIcon, QPixmap
+from PyQt6.QtWidgets import (QApplication, QWidget, QLabel, QPushButton,
+                             QVBoxLayout, QHBoxLayout, QMessageBox, QSplashScreen)
+
+assets = Path("/usr/share/nexora")
+state = Path.home() / ".local/state/nexora"
+bus = "/usr/lib/qt6/bin/qdbus"
+
+
+def run(*args):
+    return sp.run(args, check=True, text=True, capture_output=True, timeout=20).stdout
+
+
+def layout(mode):
+    source = (assets / "layout.js").read_text().replace("MODE", mode)
+    backup = Path(tempfile.mkdtemp(dir=state))
+    for name in ("plasma-org.kde.plasma.desktop-appletsrc", "plasmashellrc", "kdeglobals"):
+        path = Path.home() / ".config" / name
+        if path.is_file():
+            shutil.copy2(path, backup)
+    run(bus, "org.kde.plasmashell", "/PlasmaShell",
+        "org.kde.PlasmaShell.evaluateScript", source)
+    status.setText(f"{mode} · Sicherung in {backup}")
+
+
+def theme(dark):
+    run("plasma-apply-colorscheme", "BreezeDark" if dark else "BreezeLight")
+    run("plasma-apply-wallpaperimage", str(assets / ("dark.png" if dark else "light.png")))
+    status.setText("Dunkel" if dark else "Hell")
+
+
+def guarded(action):
+    try:
+        action()
+    except (OSError, sp.SubprocessError) as err:
+        QMessageBox.warning(window, "NEXORA", str(err) + "\n" + (getattr(err, "stderr", "") or ""))
+
+
+def row(*entries):
+    line = QHBoxLayout()
+    for title, action in entries:
+        button = QPushButton(title)
+        button.clicked.connect(lambda _, f=action: guarded(f))
+        line.addWidget(button)
+    box.addLayout(line)
+
+
+def startup():
+    try:
+        run(bus, "org.kde.plasmashell", "/PlasmaShell", "org.kde.PlasmaShell.evaluateScript",
+            'print(desktops().length)')
+    except sp.SubprocessError:
+        if timer.remainingTime() > 0:
+            QTimer.singleShot(1500, lambda: guarded(startup))
+        return
+    first = state / "initialized"
+    if not first.exists():
+        layout("Experience")
+        theme(True)
+        first.touch()
+    window.show()
+    QTimer.singleShot(2500, ready)
+
+
+def ready():
+    if window.isVisible() and window.windowHandle().isExposed():
+        (Path(os.environ["XDG_RUNTIME_DIR"]) / "nexora-ready").touch()
+
+
+if __name__ == "__main__":
+    state.mkdir(parents=True, exist_ok=True)
+    app = QApplication(sys.argv)
+    window = QWidget()
+    window.setWindowTitle("NEXORA Welcome Center")
+    window.setWindowIcon(QIcon(str(assets / "nexora.svg")))
+    window.setStyleSheet("""
+        QWidget {background:#0B1120;color:#F3F5FF;font-size:14px}
+        QPushButton {background:#18243D;border-radius:9px;padding:12px}
+        QPushButton:hover, QPushButton:focus {background:#7860FF}
+    """)
+    box = QVBoxLayout(window)
+    box.setContentsMargins(26, 24, 26, 24)
+    box.setSpacing(14)
+    logo = QLabel()
+    logo.setPixmap(QPixmap(str(assets / "wordmark.svg")).scaledToWidth(174))
+    box.addWidget(logo)
+    box.addWidget(QLabel("<h2>Willkommen in NEXORA OS</h2>Your system. Your possibilities."))
+    ram = int(Path("/proc/meminfo").read_text().split()[1]) / 1048576
+    box.addWidget(QLabel(f"0.1 Alpha · Foundation   /   Linux {platform.release()}   /   "
+                         f"{platform.machine()}   /   {ram:.1f} GiB RAM"))
+    box.addWidget(QLabel("Desktop · Ersetzt alle Panels nach automatischer Sicherung"))
+    row(*[(m, lambda x=m: layout(x)) for m in ("Experience", "Dock", "Taskbar")])
+    row(("Hell", lambda: theme(False)), ("Dunkel", lambda: theme(True)))
+    row(("Einstellungen", lambda: sp.Popen(["systemsettings"])),
+        ("Discover", lambda: sp.Popen(["plasma-discover"])),
+        ("Handbuch", lambda: sp.Popen(["kate", str(assets / "README.md")])))
+    box.addWidget(QLabel("Geplant · Gaming, Development, Compatibility, Intelligence, Security, Creative"))
+    status = QLabel()
+    status.setWordWrap(True)
+    box.addWidget(status)
+    if "--login" in sys.argv:
+        splash = QSplashScreen(QPixmap(str(assets / "wordmark.svg")))
+        splash.show()
+        QTimer.singleShot(1800, splash.hide)
+        timer = QTimer()
+        timer.setSingleShot(True)
+        timer.timeout.connect(window.show)
+        timer.start(60000)
+        QTimer.singleShot(2000, lambda: guarded(startup))
+    else:
+        window.show()
+    sys.exit(app.exec())
